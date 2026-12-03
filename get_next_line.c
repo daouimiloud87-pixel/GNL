@@ -6,7 +6,7 @@
 /*   By: mdaoui <mdaoui@student.1337.ma>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 17:16:54 by mdaoui            #+#    #+#             */
-/*   Updated: 2026/12/02 18:05:22 by mdaoui           ###   ########.fr       */
+/*   Updated: 2026/12/03 12:16:18 by mdaoui           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,75 +74,58 @@ char *extract_remaining(char *str)
 
 char *read_and_save(int fd, char *stash)
 {
-    int bytes_read;
-    char *buffer;
+    char    *buffer;
+    char    *tmp;
+    int     bytes_read;
+    int     found;
 
-    buffer = malloc(BUFFER_SIZE + 1);
+    buffer = malloc((size_t)BUFFER_SIZE + 1);
     if (!buffer)
         return (free(stash), NULL);
-    char *new_stash;
-
-    while (!ft_strchr(stash, '\n'))
+    found = (stash && ft_strchr(stash, '\n') != NULL);
+    while (!found)
     {
         bytes_read = read(fd, buffer, BUFFER_SIZE);
-        if (bytes_read == -1)
-        {
-            free(buffer);
-            free(stash);
-            return (NULL);
-        }
+        if (bytes_read < 0)
+            return (free(buffer), free(stash), NULL);
         if (bytes_read == 0)
-            break;
+            break ;
         buffer[bytes_read] = '\0';
-        new_stash = ft_strjoin(stash, buffer);
-        if (!new_stash)
-        {
-            free(buffer);
-            free(stash);
-            return (NULL);
-        }
+        found = (ft_strchr(buffer, '\n') != NULL);
+        tmp = ft_strjoin(stash, buffer);
         free(stash);
-        stash = new_stash;
+        if (!tmp)
+            return (free(buffer), NULL);
+        stash = tmp;
     }
     free(buffer);
     return (stash);
 }
 
-char *get_next_line(int fd)
+char    *update_stash(char *stash)
+{
+    char    *remaining;
+
+    remaining = extract_remaining(stash);
+    free(stash);
+    return (remaining);
+}
+
+char    *get_next_line(int fd)
 {
     static char *stash;
-    char *line;
-    char *remaining;
+    char        *line;
 
     if (fd < 0 || BUFFER_SIZE <= 0)
         return (NULL);
-
     stash = read_and_save(fd, stash);
-
-    if (!stash)
-        return (NULL);
-    if (!stash[0])
-    {
-        free(stash);
-        stash = NULL;
-        return (NULL);
-    }
+    if (!stash || !stash[0])
+        return (free(stash), stash = NULL, NULL);
     line = extract_line(stash);
     if (!line)
-    {
-        free(stash);
-        stash = NULL;
+        return (free(stash), stash = NULL, NULL);
+    stash = update_stash(stash);
+    if (!stash && !line)
         return (NULL);
-    }
-    remaining = extract_remaining(stash);
-    if (ft_strchr(stash, '\n') && ft_strchr(stash, '\n')[1] && !remaining)
-    {
-        free(line);
-        free(stash);
-        stash = NULL;
-        return (NULL);
-    }
-    free(stash);
-    stash = remaining;
     return (line);
 }
