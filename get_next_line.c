@@ -6,7 +6,7 @@
 /*   By: mdaoui <mdaoui@student.1337.ma>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 17:16:54 by mdaoui            #+#    #+#             */
-/*   Updated: 2026/12/03 12:16:18 by mdaoui           ###   ########.fr       */
+/*   Updated: 2026/12/06 09:16:24 by mdaoui           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,7 +79,7 @@ char *read_and_save(int fd, char *stash)
     int     bytes_read;
     int     found;
 
-    buffer = malloc((size_t)BUFFER_SIZE + 1);
+    buffer = malloc(BUFFER_SIZE + 1);
     if (!buffer)
         return (free(stash), NULL);
     found = (stash && ft_strchr(stash, '\n') != NULL);
